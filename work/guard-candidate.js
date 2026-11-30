@@ -11,7 +11,7 @@ function cautiousConquestGate(ownTroops,targetTroops,attackTroops,committedTroop
  if(!Number.isFinite(ownTroops)||!Number.isFinite(attackTroops)||ownTroops<opponent*1.5)return false;
  return committedTroops>0||attackTroops>=Math.max(100,opponent*1.5);
 }
-function guardCounterattackGate(ownTroops,ownerTroops,targetTroops,attackTroops){const target=Math.max(1,targetTroops);return Number.isFinite(ownTroops)&&Number.isFinite(ownerTroops)&&Number.isFinite(attackTroops)&&ownTroops>=target*.5&&ownTroops+ownerTroops>=target*1.2&&attackTroops>=Math.max(100,target*.4);}
+function guardCounterattackGate(ownTroops,ownerTroops,targetTroops,attackTroops){const target=Math.max(1,targetTroops);return Number.isFinite(ownTroops)&&Number.isFinite(ownerTroops)&&Number.isFinite(attackTroops)&&ownTroops>=target*.75&&ownTroops+ownerTroops>=target*1.5&&attackTroops>=Math.max(100,target*.6);}
 function conquestValue(player){return player.numTilesOwned()+player.units('City','Factory','Port','Missile Silo','SAM Launcher').reduce((sum,unit)=>sum+({'City':4500,'Factory':3300,'Port':1800,'Missile Silo':4200,'SAM Launcher':1200}[unit.type()]??0),0);}
 async function connectNativeClient(profile,module,deadline){
  const getter=module[profile.gameGetter];if(typeof getter!=='function')throw Error('原版游戏状态接口不匹配（'+profile.gameGetter+'）');
