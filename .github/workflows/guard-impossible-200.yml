@@ -28,6 +28,7 @@ jobs:
       COMPARE_AI_COUNT: '4'
       COMPARE_ALL_CAUTIOUS: '1'
       COMPARE_PROTECT_OWNER: '1'
+      COMPARE_HOST_BASIC: '1'
       COMPARE_DIFFICULTY: Impossible
       COMPARE_EXTENSION_SOURCE: work/guard-candidate.js
     steps:
@@ -40,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p work/frontwars-static-cache/assets work/frontwars-static-cache/maps/world outputs
-          for file in B3OmhgBB.js CCKcFdcI.js CeqeFc1j.js Bi7FclD2.wasm; do
+          for file in DW189HLB.js CyswDrsp.js w39BFxdL.js Cd3kzi9l.js KUhgm66a.wasm; do
             curl --fail --location --retry 3 --silent --show-error "https://frontwars.io/assets/$file" -o "work/frontwars-static-cache/assets/$file"
           done
           for file in manifest.json map.bin mini_map.bin; do
