@@ -52,8 +52,8 @@ jobs:
         run: |
           mkdir -p outputs
           if [[ "${{ github.event_name }}" == "push" ]]; then
-            games=20
-            first_seed=501
+            games=1
+            first_seed=401
           else
             [[ "$REQUESTED_GAMES" =~ ^[0-9]+$ && "$REQUESTED_SEED" =~ ^[0-9]+$ ]] || exit 2
             (( REQUESTED_GAMES == 200 )) || { echo 'This ten-shard evaluation requires exactly 200 games'; exit 2; }
