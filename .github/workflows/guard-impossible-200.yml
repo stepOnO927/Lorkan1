@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: ${{ fromJSON(github.event_name == 'push' && '[0]' || '[0,1,2,3,4,5,6,7,8,9]') }}
     env:
       COMPARE_OUT: outputs/guard-impossible-results.jsonl
       COMPARE_TEAM: '1'
@@ -40,24 +40,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Fetch published game code and map for isolated evaluation
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p work/frontwars-static-cache/assets work/frontwars-static-cache/maps/world outputs
-          for file in DW189HLB.js CyswDrsp.js w39BFxdL.js Cd3kzi9l.js KUhgm66a.wasm; do
-            curl --fail --location --retry 3 --silent --show-error "https://frontwars.io/assets/$file" -o "work/frontwars-static-cache/assets/$file"
-          done
-          for file in manifest.json map.bin mini_map.bin; do
-            curl --fail --location --retry 3 --silent --show-error "https://frontwars.io/maps/world/$file" -o "work/frontwars-static-cache/maps/world/$file"
-          done
+      - name: Discover and fetch current game code and map
+        run: node work/fetch-current-frontwars.mjs
       - name: Extract local native adapter
         run: node work/extract-native-client.cjs
       - name: Run cautious guard AI against Impossible opponents
         shell: bash
+        env:
+          REQUESTED_GAMES: ${{ inputs.games || '200' }}
+          REQUESTED_SEED: ${{ inputs.first_seed || '501' }}
         run: |
-          first_seed=$((501 + 20 * ${{ matrix.shard }}))
-          node --experimental-vm-modules --expose-gc work/compare-cautious-native.mjs 20 "$first_seed" | tee outputs/guard-impossible-console.log
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            games=1
+            first_seed=401
+          else
+            [[ "$REQUESTED_GAMES" =~ ^[0-9]+$ && "$REQUESTED_SEED" =~ ^[0-9]+$ ]] || exit 2
+            (( REQUESTED_GAMES == 200 )) || { echo 'This ten-shard evaluation requires exactly 200 games'; exit 2; }
+            games=20
+            first_seed=$((REQUESTED_SEED + 20 * ${{ matrix.shard }}))
+          fi
+          node --experimental-vm-modules --expose-gc work/compare-cautious-native.mjs "$games" "$first_seed" | tee outputs/guard-impossible-console.log
       - name: Save per-match opponent tactics and outcomes
         if: always()
         uses: actions/upload-artifact@v4
