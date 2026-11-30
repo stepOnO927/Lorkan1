@@ -3,8 +3,8 @@ import path from 'node:path';
 import * as core from './current-native-core.mjs';
 import {Ni,wi,N} from './current-native-view.mjs';
 const root=path.resolve(process.env.NATIVE_ASSET_ROOT??'work/frontwars-static-cache');
-globalThis.fetch=async input=>{const u=String(input),p=u.startsWith('file:')?new URL(u).pathname.replace(/^\/(?=[A-Za-z]:)/,''):path.join(root,new URL(u,'http://local/assets/').pathname.replace(/^\//,''));const real=p.endsWith('.wasm')?path.join(root,'assets','KUhgm66a.wasm'):p;if(!fs.existsSync(real))throw Error('Uncached native asset: '+real);return new Response(fs.readFileSync(real),{headers:{'Content-Type':real.endsWith('.json')?'application/json':'application/octet-stream'}})};
-core.At(core.Pt('prod'));await core.Vt(fs.readFileSync(path.join(root,'assets/KUhgm66a.wasm')));
+globalThis.fetch=async input=>{const u=String(input),p=u.startsWith('file:')?new URL(u).pathname.replace(/^\/(?=[A-Za-z]:)/,''):path.join(root,new URL(u,'http://local/assets/').pathname.replace(/^\//,''));const real=p.endsWith('.wasm')?path.join(root,'assets','engine.wasm'):p;if(!fs.existsSync(real))throw Error('Uncached native asset: '+real);return new Response(fs.readFileSync(real),{headers:{'Content-Type':real.endsWith('.json')?'application/json':'application/octet-stream'}})};
+core.At(core.Pt('prod'));await core.Vt(fs.readFileSync(path.join(root,'assets/engine.wasm')));
 export const baselineConfig={difficulty:'Impossible',gameType:'Singleplayer',gameMode:'Free For All',gameMap:'World',gameMapSize:'Compact',economyMode:'Classic',bots:0,nations:12,gameLengthMinutes:10};
 export const encode=v=>JSON.stringify(v,(_,x)=>typeof x==='bigint'?String(x):x);
 export async function createNativeGame(config,gameID,extraPlayers=[],options={}){
