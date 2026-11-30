@@ -22,6 +22,10 @@ jobs:
   evaluate:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     env:
       COMPARE_OUT: outputs/guard-impossible-results.jsonl
       COMPARE_TEAM: '1'
@@ -51,15 +55,14 @@ jobs:
         run: node work/extract-native-client.cjs
       - name: Run cautious guard AI against Impossible opponents
         shell: bash
-        env:
-          GAMES: ${{ github.event_name == 'push' && '1' || inputs.games }}
-          FIRST_SEED: ${{ github.event_name == 'push' && '401' || inputs.first_seed }}
-        run: node --experimental-vm-modules --expose-gc work/compare-cautious-native.mjs "$GAMES" "$FIRST_SEED" | tee outputs/guard-impossible-console.log
+        run: |
+          first_seed=$((501 + 20 * ${{ matrix.shard }}))
+          node --experimental-vm-modules --expose-gc work/compare-cautious-native.mjs 20 "$first_seed" | tee outputs/guard-impossible-console.log
       - name: Save per-match opponent tactics and outcomes
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: guard-impossible-results
+          name: guard-impossible-results-${{ matrix.shard }}
           path: |
             outputs/guard-impossible-results.jsonl
             outputs/guard-impossible-console.log
