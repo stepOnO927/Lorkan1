@@ -1,0 +1,66 @@
+name: Impossible guard AI evaluation
+
+on:
+  workflow_dispatch:
+    inputs:
+      games:
+        description: Number of complete native matches
+        required: true
+        default: '200'
+      first_seed:
+        description: First numeric seed
+        required: true
+        default: '501'
+  push:
+    paths:
+      - .github/workflows/guard-impossible-200.yml
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      COMPARE_OUT: outputs/guard-impossible-results.jsonl
+      COMPARE_TEAM: '1'
+      COMPARE_AI_COUNT: '4'
+      COMPARE_ALL_CAUTIOUS: '1'
+      COMPARE_PROTECT_OWNER: '1'
+      COMPARE_DIFFICULTY: Impossible
+      COMPARE_EXTENSION_SOURCE: work/guard-candidate.js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch published game code and map for isolated evaluation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work/frontwars-static-cache/assets work/frontwars-static-cache/maps/world outputs
+          for file in B3OmhgBB.js CCKcFdcI.js CeqeFc1j.js Bi7FclD2.wasm; do
+            curl --fail --location --retry 3 --silent --show-error "https://frontwars.io/assets/$file" -o "work/frontwars-static-cache/assets/$file"
+          done
+          for file in manifest.json map.bin mini_map.bin; do
+            curl --fail --location --retry 3 --silent --show-error "https://frontwars.io/maps/world/$file" -o "work/frontwars-static-cache/maps/world/$file"
+          done
+      - name: Extract local native adapter
+        run: node work/extract-native-client.cjs
+      - name: Run cautious guard AI against Impossible opponents
+        shell: bash
+        env:
+          GAMES: ${{ github.event_name == 'push' && '1' || inputs.games }}
+          FIRST_SEED: ${{ github.event_name == 'push' && '401' || inputs.first_seed }}
+        run: node --experimental-vm-modules --expose-gc work/compare-cautious-native.mjs "$GAMES" "$FIRST_SEED" | tee outputs/guard-impossible-console.log
+      - name: Save per-match opponent tactics and outcomes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guard-impossible-results
+          path: |
+            outputs/guard-impossible-results.jsonl
+            outputs/guard-impossible-console.log
+          retention-days: 30
+
