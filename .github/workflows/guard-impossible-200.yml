@@ -50,6 +50,7 @@ jobs:
           REQUESTED_GAMES: ${{ inputs.games || '200' }}
           REQUESTED_SEED: ${{ inputs.first_seed || '501' }}
         run: |
+          mkdir -p outputs
           if [[ "${{ github.event_name }}" == "push" ]]; then
             games=1
             first_seed=401
